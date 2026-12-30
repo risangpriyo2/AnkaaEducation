@@ -1,3 +1,5 @@
+import type { Text } from "@/lib/i18n";
+
 const clean = (value: string | undefined) => value?.trim() || undefined;
 
 /** Contact details come from environment variables. See .env.example. */
@@ -12,13 +14,17 @@ export const site = {
   name: "Ankaa Education",
   tagline: "Every Ambition Deserves a Brighter Direction.",
   url: (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000").replace(/\/$/, ""),
-  description:
-    "Ankaa Education helps you prepare for greater opportunities through structured learning, personalized guidance, and purposeful development.",
 };
 
-export const programLinks = [
-  { href: "/ankaa-ielts", label: "Ankaa IELTS", note: "English Proficiency Development" },
-  { href: "/ankaa-lpdp", label: "Ankaa LPDP", note: "Scholarship Preparation" },
+export const programLinks: { href: string; label: string; note: Text }[] = [
+  {
+    href: "/ielts",
+    label: "IELTS Academy",
+    note: { id: "Tes diagnostik dan kelas IELTS", en: "Diagnostic test and IELTS classes" },
+  },
+  {
+    href: "/lpdp",
+    label: "LPDP Preparation Program",
+    note: { id: "Administrasi, skolastik, wawancara", en: "Administration, aptitude, interview" },
+  },
 ];
-
-export const programsAnchor = "/#programs";

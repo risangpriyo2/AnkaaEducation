@@ -1,51 +1,52 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Photo } from "@/data/photos";
-import { CompassRing, PhotoSettle } from "./motion";
+import type { Lang } from "@/lib/i18n";
+import { PhotoSettle } from "./motion";
 
-/** Split hero: text on a flat brand color, photograph cut along a compass-blade angle. */
+/** Split hero: text on navy, photograph cut along a compass-blade angle. */
 export function PageHero({
+  lang,
   title,
   lead,
   children,
   photo,
   photoPosition = "50% 50%",
-  tone = "navy",
-  tall = false,
+  roomBelow = false,
 }: {
-  title: ReactNode;
-  lead?: ReactNode;
+  lang: Lang;
+  title: string;
+  lead: string;
   children?: ReactNode;
   photo: Photo;
   photoPosition?: string;
-  tone?: "navy" | "ivory";
-  tall?: boolean;
+  /** Leaves space for a panel that overlaps the bottom edge. */
+  roomBelow?: boolean;
 }) {
   return (
-    <section className={`relative overflow-hidden ${tone === "navy" ? "on-navy" : "bg-ivory"}`}>
-      <CompassRing
-        className={`pointer-events-none absolute top-0 left-[64%] hidden size-[26rem] -translate-1/2 lg:block ${tone === "navy" ? "text-gold/60" : "text-navy/30"}`}
-      />
+    <section className="on-navy relative overflow-hidden">
       <div
-        className={`shell relative flex flex-col justify-center pt-14 pb-12 lg:py-20 ${tall ? "lg:min-h-[min(46rem,calc(100svh-5rem))]" : "lg:min-h-[34rem]"}`}
+        className={`shell relative flex flex-col justify-center pt-10 pb-8 lg:pt-16 ${roomBelow ? "lg:min-h-[33rem] lg:pb-28" : "lg:min-h-[25rem] lg:pb-16"}`}
       >
-        <div className="lg:w-[52%]">
-          <h1 className="text-display font-bold text-pretty">{title}</h1>
-          {lead && <div className="mt-5 font-heading text-subtitle font-medium text-balance">{lead}</div>}
+        <div className="lg:w-[54%]">
+          <h1 className="text-display">{title}</h1>
+          <p className="mt-4 max-w-[54ch] text-[1.0625rem] text-mist sm:text-lg">{lead}</p>
           {children}
         </div>
       </div>
-      <div className="blade relative h-[19rem] sm:h-[26rem] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[50%]">
+      <div
+        className={`blade relative lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[46%] ${roomBelow ? "h-64 sm:h-80" : "h-48 sm:h-72"}`}
+      >
         <div className="absolute inset-0 overflow-hidden bg-navy">
           <PhotoSettle>
             <Image
               src={photo.src}
-              alt={photo.alt}
+              alt={photo.alt[lang]}
               fill
               priority
               quality={85}
               placeholder="blur"
-              sizes="(min-width: 64rem) 65vw, 100vw"
+              sizes="(min-width: 64rem) 60vw, 100vw"
               className="object-cover"
               style={{ objectPosition: photoPosition }}
             />

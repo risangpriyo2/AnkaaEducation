@@ -1,4 +1,4 @@
-import { readInquiry, validateInquiry } from "@/lib/inquiry";
+import { describeChoice, readInquiry, validateInquiry } from "@/lib/inquiry";
 
 /** Forwards a valid inquiry to CONTACT_WEBHOOK_URL. Succeeds only if that service accepts it. */
 export async function POST(request: Request) {
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(inquiry),
+      body: JSON.stringify({ ...inquiry, choice: describeChoice(inquiry, "id") }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error(`Contact service responded with ${response.status}`);

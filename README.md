@@ -1,6 +1,7 @@
 # Ankaa Education website
 
-The official website of Ankaa Education: Home, About Us, Ankaa IELTS, Ankaa LPDP and Contact.
+The official website of Ankaa Education: Home, IELTS Academy, LPDP Preparation
+Program, About Us and Registration, in Indonesian (default) and English.
 Built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion and Lucide icons.
 
 ## Run it locally
@@ -29,7 +30,19 @@ Open http://localhost:3000.
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 
-The build downloads Manrope and Inter from Google Fonts and then self-hosts them.
+The build downloads Plus Jakarta Sans from Google Fonts and then self-hosts it.
+
+## Languages and routes
+
+Indonesian pages have no prefix (`/ielts`); English pages start with `/en` (`/en/ielts`). Both come from
+`src/app/[lang]`, and `next.config.ts` maps the unprefixed addresses. Each page keeps its text in a `copy`
+object with an `id` and an `en` part, so edit both together.
+
+## Visitor flow
+
+Home (choose a goal) → IELTS or LPDP page (compare prices) → choose a class → `/contact` with the program and
+class already selected → WhatsApp. Visitors who do not know their level start with the diagnostic test.
+Any class can be linked directly: `/contact?program=ielts-intensive&class=online-group`.
 
 ## Contact details
 
@@ -44,42 +57,43 @@ Set these in `.env.local`, or in your host's environment settings. **Rebuild aft
 | `NEXT_PUBLIC_BUSINESS_LOCATION` | `Jakarta, Indonesia` | Optional |
 | `CONTACT_WEBHOOK_URL` | `https://…` | Optional and private. See below |
 
-Blank details appear as "Available soon".
+Blank details appear as "Segera tersedia" / "Available soon".
 
 ### How the contact form delivers messages
 
 1. **`CONTACT_WEBHOOK_URL` is set:** the form posts to `/api/contact`, which forwards the inquiry as JSON
-   (`name`, `email`, `whatsapp`, `program`, `message`). Success is shown only if that service accepts it.
+   (`name`, `whatsapp`, `email`, `program`, `class`, `message`, and a readable `choice` with the price). Success is shown only if that service accepts it.
    If it fails, the visitor is told so and offered WhatsApp when a number is set.
    The route has no rate limiting, so use a service with spam protection or add limits at your host.
 2. **Only the WhatsApp number is set:** the form opens WhatsApp with the message filled in and says that
    the visitor still has to press send.
-3. **Neither is set:** the form says that online inquiries are not open yet.
+3. **Neither is set:** the form says that online registration is not open yet.
 
 ## Update content
 
 | What | Where |
 | --- | --- |
 | Prices, durations, curriculum | `src/data/programs.ts` |
-| Core values, symbol meanings, mission | `src/data/content.ts` |
-| Tagline, description, menu links | `src/data/site.ts` |
+| Learning steps, values, symbol meanings, FAQ | `src/data/content.ts` |
+| Tagline and program links | `src/data/site.ts` |
 | Photographs and credits | `src/data/photos.ts` |
-| Page text and search metadata | `src/app/<page>/page.tsx` |
-| Colors, type sizes, spacing | `src/app/globals.css` |
+| Page text and search metadata | `src/app/[lang]/<page>/page.tsx` |
+| Colors, type sizes, spacing | `src/app/globals.css` (see `DESIGN.md`) |
 
-Prices are whole rupiah: write `449_000`. Use `null` for an IELTS service to show "Contact for pricing".
+Prices are whole rupiah: write `449_000`. A changed price updates the tables, "from" prices and the
+registration form together. Prices quoted in search descriptions sit in each page's `generateMetadata`.
 
 ## Brand assets
 
 The files in `public/brand` were cut from the supplied raster artwork; the symbol was not redrawn.
 
-- `ankaa-logo.png`: lockup for ivory and white backgrounds.
+- `ankaa-logo.png`: lockup for light backgrounds.
 - `ankaa-logo-on-navy.png`: the same lockup with a white wordmark, as on the brand mockups.
 - `ankaa-star.png`: the symbol alone.
 
 **Placeholder for the vector master:** the brand guideline calls for an approved vector logo. When it is
 ready, replace these files and update the imports in `src/components/logo.tsx` and
-`src/components/brand-symbol.tsx`. Also replace `src/app/icon.png`, `src/app/apple-icon.png` and
+`src/components/sections.tsx`. Also replace `src/app/icon.png`, `src/app/apple-icon.png` and
 `public/og.jpg`, the 1200 × 630 link preview image.
 
 ## Photography
