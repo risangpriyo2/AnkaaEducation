@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #14263d;
+  --color-gold: #c6a66b;
+  --color-ivory: #f5f1e8;
+  --color-slate: #657789;
+  --color-white: #ffffff;
+
+  --font-heading: var(--font-manrope), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+
+  --text-display: clamp(2.5rem, 4.4vw, 4.25rem);
+  --text-display--line-height: 1.06;
+  --text-title: clamp(1.875rem, 3.2vw, 3rem);
+  --text-title--line-height: 1.14;
+  --text-subtitle: clamp(1.375rem, 1.9vw, 1.75rem);
+  --text-subtitle--line-height: 1.3;
+
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(20 38 61 / 0.05), 0 12px 32px -16px rgb(20 38 61 / 0.18);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-navy);
+    font-family: var(--font-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--color-navy));
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-navy);
+  }
+}
+
+/* Any navy surface: switches the focus ring so it stays visible. */
+@utility on-navy {
+  --focus: var(--color-gold);
+  background-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@utility section {
+  padding-block: clamp(4.5rem, 9vw, 8rem);
+}
+
+/* Photograph cut along the angle of a compass blade, with a gold edge. */
+.blade {
+  background: var(--color-gold);
+  clip-path: polygon(0 3.5rem, 100% 0, 100% 100%, 0 100%);
+}
+.blade > * {
+  clip-path: polygon(0 calc(3.5rem + 4px), 100% 4px, 100% 100%, 0 100%);
+}
+@media (min-width: 64rem) {
+  .blade {
+    clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .blade > * {
+    clip-path: polygon(calc(28% + 5px) 0, 100% 0, 100% 100%, 5px 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+}
