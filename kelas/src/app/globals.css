@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  /* Same palette as the main website. */
+  --color-navy: #052341;
+  --color-royal: #0d3a66;
+  --color-gold: #e3ae45;
+  --color-bronze: #8a5e0f;
+  --color-cream: #fbf6ee;
+  --color-sand: #f3e8d6;
+  --color-muted: #43546b;
+  --color-line: #d5dbe3;
+  --color-good: #17663f;
+  --color-bad: #a3271f;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-cream);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-royal);
+    outline-offset: 2px;
+  }
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background: var(--color-navy);
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  color: white;
+  &:hover:not(:disabled) {
+    background: var(--color-royal);
+  }
+}
+@utility btn-quiet {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  border: 1px solid #8494a8;
+  background: white;
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  &:hover:not(:disabled) {
+    border-color: var(--color-navy);
+  }
+}
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid #8494a8;
+  background: white;
+  padding: 0.5rem 0.875rem;
+}

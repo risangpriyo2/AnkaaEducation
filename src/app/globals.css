@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The class portal in /kelas is a separate app with its own styles. */
+@source not "../../kelas";
 
 @theme {
   /* Palette sampled from the Ankaa brochures. Change a theme here and nowhere else. */

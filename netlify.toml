@@ -2,6 +2,8 @@
 [build]
   command = "npm run build"
   publish = ".next"
+  # Skip the build when only the class portal in /kelas changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)kelas'"
 
 [build.environment]
   NODE_VERSION = "22"

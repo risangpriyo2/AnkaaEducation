@@ -1,0 +1,9 @@
+# Settings for the second Netlify site (base directory: kelas).
+[build]
+  command = "npm run build"
+  publish = ".next"
+  # Skip the build when nothing in this folder changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[build.environment]
+  NODE_VERSION = "22"

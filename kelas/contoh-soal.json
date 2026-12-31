@@ -1,0 +1,104 @@
+{
+  "name": "Contoh soal (bukan tes sungguhan)",
+  "reading": {
+    "minutes": 10,
+    "passages": [
+      {
+        "title": "A Sample Passage",
+        "suggestedMinutes": 10,
+        "paragraphs": [
+          {
+            "label": "A",
+            "text": "This short text only shows the file format. The library opens at nine and closes at five."
+          }
+        ],
+        "groups": [
+          {
+            "title": "Question 1",
+            "instruction": "Choose TRUE, FALSE or NOT GIVEN.",
+            "questions": [
+              {
+                "number": 1,
+                "text": "The library opens at nine.",
+                "options": [
+                  "TRUE",
+                  "FALSE",
+                  "NOT GIVEN"
+                ],
+                "answers": [
+                  "TRUE"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Question 2",
+            "instruction": "Write ONE WORD OR A NUMBER.",
+            "questions": [
+              {
+                "number": 2,
+                "text": "The library closes at ______.",
+                "answers": [
+                  "five",
+                  "5"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "minutes": 20,
+    "tasks": [
+      {
+        "title": "Task 1",
+        "prompt": "The chart below shows sample numbers.",
+        "instruction": "Summarise the information.",
+        "suggestedMinutes": 20,
+        "minWords": 150,
+        "chart": {
+          "title": "Sample chart",
+          "unit": "%",
+          "categories": [
+            "2000",
+            "2010",
+            "2020"
+          ],
+          "series": [
+            {
+              "name": "First",
+              "values": [
+                10,
+                20,
+                30
+              ]
+            },
+            {
+              "name": "Second",
+              "values": [
+                30,
+                25,
+                15
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "speaking": {
+    "tasks": [
+      {
+        "title": "Task 1",
+        "prompt": "Answer this sample question.",
+        "points": [
+          "What is your name?"
+        ],
+        "prepSeconds": 0,
+        "maxSeconds": 60
+      }
+    ]
+  }
+}

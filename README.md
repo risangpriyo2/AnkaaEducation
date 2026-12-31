@@ -4,6 +4,8 @@ The official website of Ankaa Education: Home, IELTS Academy, LPDP Preparation
 Program, About Us and Registration, in Indonesian (default) and English.
 Built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion and Lucide icons.
 
+The class portal for enrolled students (diagnostic test, later the LMS) is a separate app in [`kelas/`](kelas/README.md).
+
 ## Run it locally
 
 Requires Node.js 20.9 or newer.

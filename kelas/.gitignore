@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+# Student data and real questions stay out of this public repository.
+.data
+soal*.json
