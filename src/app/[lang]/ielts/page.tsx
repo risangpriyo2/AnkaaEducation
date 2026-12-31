@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
+import { SampleReport } from "@/components/sample-report";
 import { ClosingBand, FaqSection } from "@/components/sections";
 import { ButtonLink, CheckList } from "@/components/ui";
 import { faqs } from "@/data/content";
@@ -119,6 +120,8 @@ export default async function IeltsPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <SampleReport lang={lang} />
 
       <section id="prices" className="section" aria-labelledby="prices-title">
         <div className="shell">
