@@ -53,7 +53,7 @@ Set these in `.env.local`, or in your host's environment settings. **Rebuild aft
 
 | Variable | Example | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://www.example.com` | Required for production. Used in canonical URLs, sitemap and link previews |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.example.com` | Required for production, except on Netlify. Used in canonical URLs, sitemap and link previews |
 | `CONTACT_WEBHOOK_URL` | `https://…` | Optional and private. See below |
 
 ### How the contact form delivers messages
@@ -100,6 +100,9 @@ The photographs are Creative Commons Attribution 2.0 works from the Open Images 
 edit `src/data/photos.ts`. Images at least 2000 px wide will look sharper on large screens.
 
 ## Deploy
+
+**Netlify:** import the repository and deploy. `netlify.toml` holds the build settings, and the site uses the address
+set in Netlify, including a custom domain after the next deploy. No environment variables are needed.
 
 **Vercel:** import the repository, add the environment variables, and deploy. No extra settings are needed.
 

@@ -19,10 +19,13 @@ export const socialLinks = [
   `https://www.tiktok.com/@${contact.tiktok}`,
 ];
 
+/** Netlify provides the site's main address as URL while it builds. */
+const netlifyUrl = process.env.NETLIFY ? clean(process.env.URL) : undefined;
+
 export const site = {
   name: "Ankaa Education",
   tagline: "Every Ambition Deserves a Brighter Direction.",
-  url: (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000").replace(/\/$/, ""),
+  url: (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? netlifyUrl ?? "http://localhost:3000").replace(/\/$/, ""),
 };
 
 export const programLinks: { href: string; label: string; note: Text }[] = [

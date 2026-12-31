@@ -1,0 +1,7 @@
+# Netlify reads this file, so the build settings in its dashboard can stay as they are.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
