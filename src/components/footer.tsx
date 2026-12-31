@@ -45,7 +45,7 @@ export function Footer({ lang }: { lang: Lang }) {
       </div>
       <div className="shell pb-6">
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-white/15 pt-5 text-sm text-mist">
-          <p>© {new Date().getFullYear()} {site.name}</p>
+          <p>© {new Date().getFullYear()} {site.name} | Risang</p>
           <Link href={localePath(lang, "/photo-credits")} className="underline-offset-4 hover:text-white hover:underline">
             {t.photos}
           </Link>
