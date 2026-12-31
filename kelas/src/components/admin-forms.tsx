@@ -1,7 +1,9 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState } from "react";
 import { addStudent, grade, removeStudent, signIn, uploadTest } from "@/app/admin/actions";
 import type { Grade } from "@/lib/attempts";
+import { audioTypes, maxAudioBytes } from "@/lib/audio";
 
 const Failure = ({ children }: { children: string }) =>
   children ? <p role="alert" className="mt-2 font-semibold text-bad">{children}</p> : null;
@@ -112,5 +114,60 @@ export function UploadTestForm() {
       <button className="btn mt-4" disabled={pending}>{pending ? "Memeriksa…" : "Unggah dan aktifkan"}</button>
       {result && <p role="status" className={`mt-3 font-semibold ${result.ok ? "text-good" : "text-bad"}`}>{result.message}</p>}
     </form>
+  );
+}
+
+export function AudioUpload({ name, title, size }: { name: string; title: string; size: number | null }) {
+  const router = useRouter();
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+  // Makes the player load the new file after a replacement.
+  const [version, setVersion] = useState(0);
+
+  const send = async (file: File) => {
+    setError("");
+    const type = file.type.split(";")[0];
+    if (!audioTypes.includes(type)) return setError("Format ini belum didukung. Pakai MP3 atau M4A.");
+    if (file.size > maxAudioBytes) return setError("File ini lebih dari 4 MB. Kecilkan dulu, misalnya MP3 mono 64 kbps.");
+    setState("sending");
+    try {
+      const response = await fetch(`/api/admin/listening/${name}`, { method: "PUT", headers: { "Content-Type": type }, body: file });
+      if (!response.ok) throw new Error(String(response.status));
+      setState("sent");
+      setVersion((v) => v + 1);
+      router.refresh();
+    } catch {
+      setState("idle");
+      setError("Audio belum terunggah. Cek internetmu, lalu coba lagi.");
+    }
+  };
+
+  return (
+    <div className="py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <p>
+          <strong>{title}</strong>{" "}
+          <span role="status" className={size ? "text-good" : "font-semibold text-bad"}>
+            {state === "sending" ? "Mengunggah…" : size ? `Sudah ada, ${(size / 1_000_000).toFixed(1)} MB` : "Belum ada audio"}
+          </span>
+        </p>
+        <label className="btn-quiet cursor-pointer has-focus-visible:outline-2">
+          {size ? "Ganti audio" : "Pilih audio"} <span className="sr-only">{title}</span>
+          <input
+            type="file"
+            accept="audio/*,.mp3,.m4a"
+            className="sr-only"
+            disabled={state === "sending"}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void send(file);
+            }}
+          />
+        </label>
+      </div>
+      {size && <audio key={version} controls preload="none" src={`/api/admin/listening/${name}?v=${version}`} className="mt-3 w-full" />}
+      <Failure>{error}</Failure>
+    </div>
   );
 }

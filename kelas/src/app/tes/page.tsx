@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { CodeForm } from "@/components/code-form";
 import { Shell } from "@/components/shell";
-import { ReadingStage, SpeakingStage, WritingStage } from "@/components/stages";
-import { getAnswers, getRecording, position, testFor } from "@/lib/attempts";
+import { SoundCheck } from "@/components/sound-check";
+import { ListeningStage, ReadingStage, SpeakingStage, WritingStage } from "@/components/stages";
+import { getAnswers, getPlayback, getRecording, missingAudio, position, testFor } from "@/lib/attempts";
 import { currentAttempt } from "@/lib/auth";
-import { questionsOf, sectionNames, sections, withoutAnswers, type Section, type Test } from "@/lib/test-format";
+import { questionsOf, sectionNames, sectionsOf, withoutAnswers, type Section, type Test } from "@/lib/test-format";
 import { leave, start } from "./actions";
 
 export const metadata: Metadata = { title: "Tes Diagnostik IELTS" };
@@ -12,8 +13,13 @@ export const dynamic = "force-dynamic";
 
 const rules = (section: Section, test: Test): string[] =>
   ({
+    listening: [
+      `${test.listening?.parts.length} bagian, ${questionsOf(test, "listening").length} soal, ${test.listening?.minutes} menit.`,
+      "Setiap audio hanya bisa diputar sekali, tanpa jeda. Baca soalnya dulu, lalu jawab sambil mendengarkan.",
+      "Pakai earphone kalau ada. Perhatikan ejaan dan batas jumlah kata.",
+    ],
     reading: [
-      `${test.reading.passages.length} teks, ${questionsOf(test).length} soal, ${test.reading.minutes} menit.`,
+      `${test.reading.passages.length} teks, ${questionsOf(test, "reading").length} soal, ${test.reading.minutes} menit.`,
       "Kamu bebas berpindah teks dan mengubah jawaban sampai waktu habis.",
       "Jawaban salah tidak mengurangi nilai, jadi isi semuanya.",
     ],
@@ -48,7 +54,7 @@ export default async function TestPage() {
   }
 
   const current = await testFor(attempt);
-  if (!current) {
+  if (!current || (!attempt.testId && (await missingAudio(current.test)).length)) {
     return (
       <Shell name={attempt.name}>
         <div className="shell py-16">
@@ -83,8 +89,8 @@ export default async function TestPage() {
       <Shell name={attempt.name}>
         <div className="shell max-w-3xl py-12 sm:py-16">
           <ol className="flex flex-wrap gap-x-6 gap-y-2 font-bold" aria-label="Urutan tes">
-            {sections.map((s, i) => {
-              const now = sections.indexOf(section);
+            {sectionsOf(test).map((s, i, all) => {
+              const now = all.indexOf(section);
               return (
                 <li key={s} aria-current={s === section ? "step" : undefined} className={s === section ? "underline decoration-gold decoration-3 underline-offset-8" : "text-muted"}>
                   {sectionNames[s]}
@@ -97,6 +103,7 @@ export default async function TestPage() {
           <ul className="mt-5 list-disc space-y-2 pl-5 text-lg">
             {rules(section, test).map((rule) => <li key={rule}>{rule}</li>)}
           </ul>
+          {section === "listening" && <SoundCheck />}
           {section !== "speaking" && (
             <p className="mt-5 text-muted">
               Setelah dimulai, waktu terus berjalan walaupun halaman ditutup. Kalau internet putus, buka lagi halaman ini dan lanjutkan.
@@ -122,6 +129,10 @@ export default async function TestPage() {
     );
   }
   const props = { storageKey: key, saved: await getAnswers(attempt.code, section), remainingMs: at.remainingMs };
+  if (section === "listening") {
+    const started = Object.keys(await getPlayback(attempt.code)).map(Number);
+    return <ListeningStage key={key} parts={withoutAnswers(test.listening!.parts)} started={started} {...props} />;
+  }
   return section === "reading" ? (
     <ReadingStage key={key} passages={withoutAnswers(test.reading.passages)} {...props} />
   ) : (

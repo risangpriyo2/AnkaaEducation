@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { finishSection, getAttempt, normalizeCode, startSection } from "@/lib/attempts";
+import { canSave, finishSection, getAttempt, normalizeCode, startPlayback, startSection, testFor } from "@/lib/attempts";
 import { closeSession, currentAttempt, openStudentSession } from "@/lib/auth";
 import { sections, type Section } from "@/lib/test-format";
 
@@ -25,6 +25,14 @@ export async function finish(section: Section) {
   const attempt = await currentAttempt();
   if (attempt && isSection(section)) await finishSection(attempt, section);
   revalidatePath("/tes");
+}
+
+/** Milliseconds since this recording was first started, or null when Listening is closed. */
+export async function play(part: number): Promise<number | null> {
+  const attempt = await currentAttempt();
+  const test = attempt && (await testFor(attempt))?.test;
+  if (!attempt || !test?.listening?.parts[part] || !canSave(attempt, test, "listening")) return null;
+  return startPlayback(attempt.code, part);
 }
 
 export async function leave() {

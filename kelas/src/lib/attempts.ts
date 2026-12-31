@@ -1,7 +1,7 @@
 import "server-only";
 import { randomInt, randomUUID } from "node:crypto";
 import { createJson, listKeys, readBytes, readJson, remove, writeBytes, writeJson } from "./store";
-import { sections, type Section, type Test } from "./test-format";
+import { sectionsOf, type Section, type Test } from "./test-format";
 
 export type Attempt = {
   code: string;
@@ -39,6 +39,19 @@ export async function testFor(attempt?: Attempt): Promise<{ id: string; test: Te
   return id && test ? { id, test } : null;
 }
 
+/** Listening parts whose recording has not been uploaded yet. */
+export async function missingAudio(test: Test) {
+  const parts = test.listening?.parts ?? [];
+  const uploaded = await Promise.all(parts.map((part) => getListeningInfo(part.audio)));
+  return parts.filter((_, i) => !uploaded[i]);
+}
+export const getListeningInfo = (name: string) => readJson<Recording>(`listening-info/${name}`);
+export const getListeningAudio = (name: string) => readBytes(`listening/${name}`);
+export async function saveListeningAudio(name: string, type: string, audio: ArrayBuffer) {
+  await writeBytes(`listening/${name}`, audio);
+  await writeJson(`listening-info/${name}`, { type, size: audio.byteLength } satisfies Recording);
+}
+
 /* Attempts */
 export async function createAttempt(name: string, whatsapp: string) {
   for (;;) {
@@ -57,20 +70,20 @@ export async function listAttempts() {
 
 export async function deleteAttempt(code: string) {
   const keys = (await Promise.all([`answers/${code}/`, `audio/${code}/`, `audio-info/${code}/`].map(listKeys))).flat();
-  await Promise.all([...keys, `grades/${code}`].map(remove));
+  await Promise.all([...keys, `grades/${code}`, `playback/${code}`].map(remove));
   await remove(`attempts/${code}`);
 }
 
 /* Progress */
 const deadline = (attempt: Attempt, test: Test, section: Section) => {
   const started = attempt.progress[section]?.startedAt;
-  return started === undefined || section === "speaking" ? Infinity : started + test[section].minutes * 60_000;
+  return started === undefined || section === "speaking" ? Infinity : started + (test[section]?.minutes ?? 0) * 60_000;
 };
 
 /** Sections are taken in order. Time runs on the server, so closing the browser does not stop it. */
 export function position(attempt: Attempt, test: Test) {
   const now = Date.now();
-  for (const section of sections) {
+  for (const section of sectionsOf(test)) {
     const progress = attempt.progress[section];
     const ends = deadline(attempt, test, section);
     if (progress?.finishedAt || now >= ends) continue;
@@ -86,7 +99,7 @@ export function canSave(attempt: Attempt, test: Test, section: Section) {
 
 export async function startSection(attempt: Attempt, section: Section) {
   const current = await testFor(attempt);
-  if (!current) return;
+  if (!current || (!attempt.testId && (await missingAudio(current.test)).length)) return;
   const at = position(attempt, current.test);
   if (at?.section !== section || at.running) return;
   await writeJson(`attempts/${attempt.code}`, {
@@ -103,6 +116,20 @@ export async function finishSection(attempt: Attempt, section: Section) {
     ...attempt,
     progress: { ...attempt.progress, [section]: { ...progress, finishedAt: Date.now() } },
   } satisfies Attempt);
+}
+
+/**
+ * Each recording plays once. The first press fixes its start time, so reopening the page continues
+ * at the point the recording would have reached.
+ */
+export const getPlayback = async (code: string) => (await readJson<Record<string, number>>(`playback/${code}`)) ?? {};
+export async function startPlayback(code: string, part: number) {
+  const started = await getPlayback(code);
+  if (started[part] === undefined) {
+    started[part] = Date.now();
+    await writeJson(`playback/${code}`, started);
+  }
+  return Date.now() - started[part];
 }
 
 /* Answers, recordings and grades live under their own keys, so autosave never overwrites progress. */

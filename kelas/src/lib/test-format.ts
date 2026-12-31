@@ -1,13 +1,26 @@
 /** Shape of the uploaded question file, its checks and its marking. No server imports: used on both sides. */
 export type Question = {
   number: number;
+  /** In a short-answer question, four or more underscores become the answer box. */
   text: string;
+  /** Shown above the question, for example inside a set of notes. */
+  heading?: string;
   /** Present for multiple choice; absent for a short written answer. */
   options?: string[];
   /** Every accepted answer. For multiple choice, the exact option text. */
   answers: string[];
 };
-export type QuestionGroup = { title: string; instruction: string; questions: Question[] };
+export type QuestionGroup = {
+  title: string;
+  instruction: string;
+  /** Choices that several questions share, such as headings or names. */
+  list?: string[];
+  /** Map or diagram, embedded in the file as a data address. */
+  image?: { src: string; alt: string };
+  questions: Question[];
+};
+/** The recording is uploaded separately and found by its audio name. */
+export type ListeningPart = { title: string; audio: string; groups: QuestionGroup[] };
 export type Passage = {
   title: string;
   suggestedMinutes?: number;
@@ -19,43 +32,53 @@ export type WritingTask = { title: string; prompt: string; instruction: string; 
 export type SpeakingTask = { title: string; prompt: string; points: string[]; prepSeconds: number; maxSeconds: number };
 export type Test = {
   name: string;
+  /** Missing in question files made before Listening was added. */
+  listening?: { minutes: number; parts: ListeningPart[] };
   reading: { minutes: number; passages: Passage[] };
   writing: { minutes: number; tasks: WritingTask[] };
   speaking: { tasks: SpeakingTask[] };
 };
 
-export const sections = ["reading", "writing", "speaking"] as const;
+export const sections = ["listening", "reading", "writing", "speaking"] as const;
 export type Section = (typeof sections)[number];
-export const sectionNames: Record<Section, string> = { reading: "Reading", writing: "Writing", speaking: "Speaking" };
+export const sectionNames: Record<Section, string> = { listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" };
 
 /** Question as sent to the student's browser. */
 export type OpenQuestion = Omit<Question, "answers">;
-export type OpenPassage = Omit<Passage, "groups"> & {
-  groups: (Omit<QuestionGroup, "questions"> & { questions: OpenQuestion[] })[];
-};
+export type OpenGroup = Omit<QuestionGroup, "questions"> & { questions: OpenQuestion[] };
+export type OpenPassage = Omit<Passage, "groups"> & { groups: OpenGroup[] };
+export type OpenListeningPart = Omit<ListeningPart, "groups"> & { groups: OpenGroup[] };
 
-export const withoutAnswers = (passages: Passage[]): OpenPassage[] =>
-  passages.map((passage) => ({
-    ...passage,
-    groups: passage.groups.map((group) => ({
+export const withoutAnswers = <T extends { groups: QuestionGroup[] }>(parts: T[]) =>
+  parts.map((part) => ({
+    ...part,
+    groups: part.groups.map((group) => ({
       ...group,
-      questions: group.questions.map(({ number, text, options }) => ({ number, text, options })),
+      questions: group.questions.map(({ number, text, heading, options }): OpenQuestion => ({ number, text, heading, options })),
     })),
   }));
 
-export const questionsOf = (test: Test) => test.reading.passages.flatMap((p) => p.groups.flatMap((g) => g.questions));
+export type MarkedSection = "listening" | "reading";
+export const isMarked = (section: Section): section is MarkedSection => section === "listening" || section === "reading";
+export const questionsOf = (test: Test, section: MarkedSection) =>
+  (section === "reading" ? test.reading.passages : (test.listening?.parts ?? [])).flatMap((p) => p.groups.flatMap((g) => g.questions));
+export const sectionsOf = (test: Test) => sections.filter((s) => s !== "listening" || test.listening);
 
 const tidy = (value: string) => value.normalize("NFKC").replace(/[’‘]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
 export const isCorrect = (question: Question, answer = "") => question.answers.some((a) => tidy(a) === tidy(answer));
 
-/** Approximate IELTS Academic Reading conversion, from a score out of 40. */
-const bands: [number, number][] = [
-  [39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4],
-];
-export function estimateReadingBand(correct: number, total: number): number | null {
+/** Approximate IELTS conversions, from a score out of 40. Reading uses the Academic scale. */
+const bands: Record<MarkedSection, [number, number][]> = {
+  listening: [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [11, 4]],
+  reading: [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4]],
+};
+export function estimateBand(section: MarkedSection, correct: number, total: number): number | null {
   const outOf40 = Math.round((correct / total) * 40);
-  return bands.find(([minimum]) => outOf40 >= minimum)?.[1] ?? null;
+  return bands[section].find(([minimum]) => outOf40 >= minimum)?.[1] ?? null;
 }
+
+/** Average of the four skills, rounded to the nearest half band as IELTS does. */
+export const overallBand = (four: number[]) => Math.round((four.reduce((a, b) => a + b, 0) / 4) * 2) / 2;
 
 export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
@@ -83,22 +106,25 @@ export function parseTest(json: string): Test {
 
   const reading = object(test.reading, "reading");
   positive(reading.minutes, "reading.minutes");
-  const seen = new Set<number>();
-  list(reading.passages, "reading.passages").forEach((p, i) => {
-    const where = `Reading teks ${i + 1}`;
-    const passage = object(p, where);
-    text(passage.title, `${where}, title`);
-    list(passage.paragraphs, `${where}, paragraphs`).forEach((x) => text(object(x, where).text, `${where}, paragraf`));
-    list(passage.groups, `${where}, groups`).forEach((g) => {
+  const readingNumbers = new Set<number>();
+  const checkGroups = (value: unknown, where: string, seen: Set<number>) =>
+    list(value, `${where}, groups`).forEach((g) => {
       const group = object(g, where);
       text(group.title, `${where}, judul kelompok soal`);
       text(group.instruction, `${where}, petunjuk soal`);
+      if (group.list !== undefined) list(group.list, `${where}, daftar pilihan`).forEach((x) => text(x, `${where}, daftar pilihan`));
+      if (group.image !== undefined) {
+        const image = object(group.image, `${where}, gambar`);
+        text(image.alt, `${where}, keterangan gambar`);
+        if (!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(String(image.src))) fail(`${where}, gambar`, "formatnya belum didukung");
+      }
       list(group.questions, `${where}, questions`).forEach((q) => {
         const question = object(q, where);
         const number = positive(question.number, `${where}, nomor soal`);
         if (seen.has(number)) fail(`Soal nomor ${number}`, "nomor ini dipakai dua kali");
         seen.add(number);
         text(question.text, `Soal nomor ${number}`);
+        if (question.heading !== undefined) text(question.heading, `Soal nomor ${number}, heading`);
         const answers = list(question.answers, `Soal nomor ${number}, kunci`).map((a) => text(a, `Soal nomor ${number}, kunci`));
         if (question.options !== undefined) {
           const options = list(question.options, `Soal nomor ${number}, pilihan`).map((o) => text(o, `Soal nomor ${number}, pilihan`));
@@ -106,7 +132,30 @@ export function parseTest(json: string): Test {
         }
       });
     });
+  list(reading.passages, "reading.passages").forEach((p, i) => {
+    const where = `Reading teks ${i + 1}`;
+    const passage = object(p, where);
+    text(passage.title, `${where}, title`);
+    list(passage.paragraphs, `${where}, paragraphs`).forEach((x) => text(object(x, where).text, `${where}, paragraf`));
+    checkGroups(passage.groups, where, readingNumbers);
   });
+
+  if (test.listening !== undefined) {
+    const listening = object(test.listening, "listening");
+    positive(listening.minutes, "listening.minutes");
+    const numbers = new Set<number>();
+    const names = new Set<string>();
+    list(listening.parts, "listening.parts").forEach((p, i) => {
+      const where = `Listening bagian ${i + 1}`;
+      const part = object(p, where);
+      text(part.title, `${where}, title`);
+      const audio = text(part.audio, `${where}, audio`);
+      if (!/^[a-z0-9-]{1,60}$/.test(audio)) fail(`${where}, audio`, "namanya hanya boleh huruf kecil, angka, dan tanda hubung");
+      if (names.has(audio)) fail(`${where}, audio`, "nama ini dipakai dua kali");
+      names.add(audio);
+      checkGroups(part.groups, where, numbers);
+    });
+  }
 
   const writing = object(test.writing, "writing");
   positive(writing.minutes, "writing.minutes");

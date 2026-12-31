@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { finish } from "@/app/tes/actions";
+import type { Section } from "@/lib/test-format";
 
 export type TimedProps = { storageKey: string; saved: Record<string, string>; remainingMs: number };
 export type SaveStatus = "saved" | "saving" | "offline";
@@ -15,7 +16,7 @@ const readUnsaved = (key: string): Record<string, string> | null => {
 };
 
 /** Answers with autosave, a copy on this device while offline, and a countdown that submits at zero. */
-export function useTimedAnswers(section: "reading" | "writing", { storageKey, saved, remainingMs }: TimedProps) {
+export function useTimedAnswers(section: Exclude<Section, "speaking">, { storageKey, saved, remainingMs }: TimedProps) {
   const router = useRouter();
   const [unsaved] = useState(() => readUnsaved(storageKey));
   const [answers, setAnswers] = useState(unsaved ?? saved);

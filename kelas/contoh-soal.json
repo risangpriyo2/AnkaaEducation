@@ -1,5 +1,69 @@
 {
   "name": "Contoh soal (bukan tes sungguhan)",
+  "listening": {
+    "minutes": 5,
+    "parts": [
+      {
+        "title": "Part 1",
+        "audio": "contoh-part-1",
+        "groups": [
+          {
+            "title": "Questions 1–2",
+            "instruction": "Write ONE WORD OR A NUMBER.",
+            "questions": [
+              {
+                "number": 1,
+                "text": "Day: ________",
+                "heading": "Sample form",
+                "answers": [
+                  "Monday"
+                ]
+              },
+              {
+                "number": 2,
+                "text": "Price: £ ________ per week",
+                "answers": [
+                  "12",
+                  "twelve"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Part 2",
+        "audio": "contoh-part-2",
+        "groups": [
+          {
+            "title": "Question 3",
+            "instruction": "Choose the correct letter.",
+            "list": [
+              "A. It is cheap.",
+              "B. It is close."
+            ],
+            "image": {
+              "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCAyMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjZjNlOGQ2Ii8+PC9zdmc+",
+              "alt": "Sample plan"
+            },
+            "questions": [
+              {
+                "number": 3,
+                "text": "The shop",
+                "options": [
+                  "A",
+                  "B"
+                ],
+                "answers": [
+                  "B"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "reading": {
     "minutes": 10,
     "passages": [

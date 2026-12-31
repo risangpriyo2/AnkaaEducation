@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AddStudentForm, CopyButton, SignInForm } from "@/components/admin-forms";
 import { AdminShell } from "@/components/admin-shell";
 import { Shell } from "@/components/shell";
-import { currentTestInfo, formatCode, listAttempts, position, testFor, type Attempt } from "@/lib/attempts";
+import { currentTestInfo, formatCode, listAttempts, missingAudio, position, testFor, type Attempt } from "@/lib/attempts";
 import { adminReady, isAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/date";
 import { sectionNames } from "@/lib/test-format";
@@ -33,6 +33,8 @@ export default async function AdminPage() {
   }
 
   const [attempts, test, from] = await Promise.all([listAttempts(), currentTestInfo(), headers()]);
+  const current = test && (await testFor());
+  const missing = current ? await missingAudio(current.test) : [];
   const host = from.get("x-forwarded-host") ?? from.get("host") ?? "";
   const link = `${host.startsWith("localhost") ? "http" : "https"}://${host}/tes`;
   const rows = await Promise.all(attempts.map(async (a) => ({ ...a, status: await statusOf(a) })));
@@ -43,6 +45,11 @@ export default async function AdminPage() {
       {!test && (
         <p className="mt-4 rounded-lg bg-sand p-4 font-semibold">
           Soal belum diunggah, jadi siswa belum bisa mulai. <Link href="/admin/soal" className="underline">Unggah soal</Link>
+        </p>
+      )}
+      {missing.length > 0 && (
+        <p className="mt-4 rounded-lg bg-sand p-4 font-semibold">
+          Audio {missing.map((part) => part.title).join(", ")} belum diunggah, jadi siswa baru belum bisa mulai. <Link href="/admin/soal" className="underline">Unggah audio</Link>
         </p>
       )}
       <section className="mt-6 rounded-2xl border border-line bg-white p-5 sm:p-6">
@@ -59,7 +66,7 @@ export default async function AdminPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {rows.map((a) => {
-                const message = `Halo ${a.name}, ini kode akses Tes Diagnostik IELTS Ankaa Education: ${formatCode(a.code)}\n\nBuka ${link} lalu masukkan kodenya. Siapkan waktu sekitar 2 jam, tempat yang tenang, dan mikrofon untuk Speaking.`;
+                const message = `Halo ${a.name}, ini kode akses Tes Diagnostik IELTS Ankaa Education: ${formatCode(a.code)}\n\nBuka ${link} lalu masukkan kodenya. Siapkan waktu sekitar 3 jam, tempat yang tenang, earphone, dan mikrofon untuk Speaking.`;
                 return (
                   <tr key={a.code}>
                     <th scope="row" className="px-5 py-2">
