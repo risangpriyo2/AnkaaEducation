@@ -1,7 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import { Mrs_Saint_Delafield } from "next/font/google";
+import Image from "next/image";
 import { founder } from "@/data/site";
 import type { Lang } from "@/lib/i18n";
+import photo from "../../public/images/founder.jpg";
 
 const signature = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -30,9 +32,16 @@ export function FounderMessage({ lang }: { lang: Lang }) {
   const t = copy[lang];
   return (
     <section className="on-navy section" aria-labelledby="founder-title">
-      <div className="shell grid gap-x-14 gap-y-6 lg:grid-cols-[1fr_1.6fr]">
-        <h2 id="founder-title" className="text-title">{t.title}</h2>
+      <div className="shell grid gap-x-14 gap-y-6 items-center md:grid-cols-[minmax(0,1fr)_1.5fr] lg:grid-cols-[24rem_1fr]">
+        <Image
+          src={photo}
+          alt={`${founder.name}, ${founder.role} Ankaa Education`}
+          placeholder="blur"
+          sizes="(min-width: 64rem) 24rem, (min-width: 48rem) 40vw, 20rem"
+          className="w-full max-w-80 rounded-card md:max-w-none"
+        />
         <div className="max-w-[44rem]">
+          <h2 id="founder-title" className="mb-4 text-title">{t.title}</h2>
           <p className="text-xl leading-relaxed font-semibold sm:text-2xl sm:leading-relaxed">{t.lead}</p>
           <div className="mt-5 space-y-4 text-mist sm:text-lg">
             {t.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

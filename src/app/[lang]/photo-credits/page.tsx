@@ -5,14 +5,14 @@ import { localePath, pageLang, type PageProps } from "@/lib/i18n";
 const copy = {
   id: {
     title: "Kredit Foto",
-    before: "Foto di situs ini bersifat ilustrasi dan bukan lokasi Ankaa Education. Foto digunakan dengan",
+    before: "Foto gedung dan perpustakaan di situs ini bersifat ilustrasi dan bukan lokasi Ankaa Education. Foto digunakan dengan",
     license: "lisensi Creative Commons Attribution 2.0",
     after: "serta telah dipotong dan diubah ukurannya.",
     by: "oleh",
   },
   en: {
     title: "Photo Credits",
-    before: "The photographs on this site are illustrative and do not show Ankaa Education premises. They are used under the",
+    before: "The building and library photographs on this site are illustrative and do not show Ankaa Education premises. They are used under the",
     license: "Creative Commons Attribution 2.0 license",
     after: "and have been cropped and resized.",
     by: "by",
