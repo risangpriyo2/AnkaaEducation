@@ -33,7 +33,6 @@ const copy = {
     sending: "Mengirim…",
     viaWhatsapp: "Lanjut ke WhatsApp",
     whatsappNote: "WhatsApp akan terbuka dengan pesan yang sudah terisi. Kamu tinggal mengirimnya.",
-    closedNote: "Pendaftaran online belum dibuka. Silakan kembali lagi nanti.",
     errors: {
       name: { required: "Isi nama lengkapmu." },
       whatsapp: {
@@ -49,7 +48,6 @@ const copy = {
       sent: ["Pendaftaranmu sudah terkirim.", "Terima kasih. Kami akan menghubungimu lewat WhatsApp."],
       whatsapp: ["Pesanmu siap di WhatsApp.", "Pesan belum terkirim. Tekan kirim di WhatsApp untuk mendaftar."],
       failed: ["Pendaftaranmu belum terkirim.", "Ada gangguan di sistem kami. Isianmu masih tersimpan di formulir, jadi kamu bisa coba lagi."],
-      unavailable: ["Pendaftaranmu belum terkirim.", "Pendaftaran online belum dibuka. Isianmu masih ada di formulir ini."],
     },
     reopen: "WhatsApp tidak terbuka? Buka di sini",
     instead: "Kirim lewat WhatsApp saja",
@@ -71,7 +69,6 @@ const copy = {
     sending: "Sending…",
     viaWhatsapp: "Continue in WhatsApp",
     whatsappNote: "WhatsApp opens with your message ready. You send it from there.",
-    closedNote: "Online registration is not open yet. Please check back soon.",
     errors: {
       name: { required: "Enter your full name." },
       whatsapp: {
@@ -87,15 +84,14 @@ const copy = {
       sent: ["Your registration has been sent.", "Thank you. We will contact you on WhatsApp."],
       whatsapp: ["Your message is ready in WhatsApp.", "It has not been sent yet. Press send in WhatsApp to register."],
       failed: ["Your registration was not sent.", "Something went wrong on our side. Your answers are still in the form, so you can try again."],
-      unavailable: ["Your registration was not sent.", "Online registration is not open yet. Your answers are still in this form."],
     },
     reopen: "WhatsApp did not open? Open it here",
     instead: "Send it with WhatsApp instead",
   },
 };
 
-type FormProps = { lang: Lang; hasService: boolean; whatsapp?: string };
-type StatusKind = "idle" | "sending" | "sent" | "whatsapp" | "failed" | "unavailable";
+type FormProps = { lang: Lang; hasService: boolean; whatsapp: string };
+type StatusKind = "idle" | "sending" | "sent" | "whatsapp" | "failed";
 type Status = { kind: StatusKind; link?: string };
 
 const fieldClass =
@@ -122,7 +118,6 @@ export function ContactForm({
   option: initialOption = "",
 }: FormProps & { program?: string; option?: string }) {
   const t = copy[lang];
-  const viaWhatsapp = !hasService && Boolean(whatsapp);
   const [slug, setSlug] = useState(initialProgram);
   const [optionId, setOptionId] = useState(initialOption);
   const [errors, setErrors] = useState<InquiryErrors>({});
@@ -146,17 +141,15 @@ export function ContactForm({
       return;
     }
 
-    const link = whatsapp && whatsappLink(whatsapp, inquiry, lang);
+    const link = whatsappLink(whatsapp, inquiry, lang);
     if (hasService) {
       setStatus({ kind: "sending" });
       const delivered = await send(inquiry);
       setStatus(delivered ? { kind: "sent" } : { kind: "failed", link });
       if (delivered) form.reset();
-    } else if (link) {
+    } else {
       window.open(link, "_blank", "noopener,noreferrer");
       setStatus({ kind: "whatsapp", link });
-    } else {
-      setStatus({ kind: "unavailable" });
     }
   }
 
@@ -269,11 +262,11 @@ export function ContactForm({
             disabled={status.kind === "sending"}
             className={buttonClass("navy", "w-full cursor-pointer disabled:cursor-wait disabled:opacity-70 sm:w-auto")}
           >
-            {status.kind === "sending" ? t.sending : viaWhatsapp ? t.viaWhatsapp : t.send}
+            {status.kind === "sending" ? t.sending : hasService ? t.send : t.viaWhatsapp}
           </button>
         </div>
         {!hasService && (
-          <p className="mt-2.5 text-[0.9375rem] text-muted">{viaWhatsapp ? t.whatsappNote : t.closedNote}</p>
+          <p className="mt-2.5 text-[0.9375rem] text-muted">{t.whatsappNote}</p>
         )}
         <div role="status" className="empty:hidden">
           <StatusMessage lang={lang} status={status} />
@@ -339,7 +332,6 @@ const statusIcons = {
   sent: CircleCheck,
   whatsapp: MessageCircle,
   failed: CircleAlert,
-  unavailable: CircleAlert,
 };
 
 function StatusMessage({ lang, status }: { lang: Lang; status: Status }) {

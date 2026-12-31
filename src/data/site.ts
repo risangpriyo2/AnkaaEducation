@@ -2,13 +2,22 @@ import type { Text } from "@/lib/i18n";
 
 const clean = (value: string | undefined) => value?.trim() || undefined;
 
-/** Contact details come from environment variables. See .env.example. */
+/** Public contact details, shown in the footer and on the registration page. */
 export const contact = {
-  whatsapp: clean(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER)?.replace(/\D/g, "") || undefined,
-  email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-  instagram: clean(process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE)?.replace(/^@/, ""),
-  location: clean(process.env.NEXT_PUBLIC_BUSINESS_LOCATION),
+  /** International format, digits only. Registrations open a chat with this number. */
+  whatsapp: "628988247524",
+  whatsappLabel: "+62 898-8247-524",
+  email: "ankaaeducation@gmail.com",
+  /** Handles without the @. */
+  instagram: "ankaaeducation",
+  tiktok: "ankaaeducation",
 };
+
+/** Used for the structured data that search engines read. */
+export const socialLinks = [
+  `https://www.instagram.com/${contact.instagram}`,
+  `https://www.tiktok.com/@${contact.tiktok}`,
+];
 
 export const site = {
   name: "Ankaa Education",

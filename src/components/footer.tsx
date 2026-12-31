@@ -18,7 +18,7 @@ export function Footer({ lang }: { lang: Lang }) {
   ];
   return (
     <footer className="on-navy">
-      <div className="shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1.2fr_1fr]">
+      <div className="shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <LogoLink href={localePath(lang, "/")} onNavy className="h-auto w-44" />
           <p className="mt-4 max-w-[26ch] text-lg leading-snug font-medium italic">{site.tagline}</p>
@@ -40,7 +40,7 @@ export function Footer({ lang }: { lang: Lang }) {
         </nav>
         <div>
           <h2 className="text-base">{t.contact}</h2>
-          <ContactDetails lang={lang} compact />
+          <ContactDetails compact />
         </div>
       </div>
       <div className="shell pb-6">

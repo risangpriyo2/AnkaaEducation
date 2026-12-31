@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { MotionProvider } from "@/components/motion";
-import { site } from "@/data/site";
+import { contact, site, socialLinks } from "@/data/site";
 import { languages, pageLang, type PageProps } from "@/lib/i18n";
 import "../globals.css";
 
@@ -33,6 +33,9 @@ const organization = {
   slogan: site.tagline,
   url: site.url,
   logo: `${site.url}/brand/ankaa-logo.png`,
+  email: contact.email,
+  telephone: `+${contact.whatsapp}`,
+  sameAs: socialLinks,
 };
 
 export default async function RootLayout({ children, params }: PageProps & { children: ReactNode }) {

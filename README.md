@@ -44,30 +44,26 @@ Home (choose a goal) → IELTS or LPDP page (compare prices) → choose a class 
 class already selected → WhatsApp. Visitors who do not know their level start with the diagnostic test.
 Any class can be linked directly: `/contact?program=ielts-intensive&class=online-group`.
 
-## Contact details
+## Contact details and settings
+
+WhatsApp, email, Instagram and TikTok are in `src/data/site.ts`. When the WhatsApp number changes, update both
+`whatsapp` (digits only) and `whatsappLabel`.
 
 Set these in `.env.local`, or in your host's environment settings. **Rebuild after any change.**
 
 | Variable | Example | Notes |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | `https://www.example.com` | Required for production. Used in canonical URLs, sitemap and link previews |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `6281234567890` | International format, digits only |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | `hello@example.com` | |
-| `NEXT_PUBLIC_INSTAGRAM_HANDLE` | `example` | Without the @ |
-| `NEXT_PUBLIC_BUSINESS_LOCATION` | `Jakarta, Indonesia` | Optional |
 | `CONTACT_WEBHOOK_URL` | `https://…` | Optional and private. See below |
-
-Blank details appear as "Segera tersedia" / "Available soon".
 
 ### How the contact form delivers messages
 
 1. **`CONTACT_WEBHOOK_URL` is set:** the form posts to `/api/contact`, which forwards the inquiry as JSON
    (`name`, `whatsapp`, `email`, `program`, `class`, `message`, and a readable `choice` with the price). Success is shown only if that service accepts it.
-   If it fails, the visitor is told so and offered WhatsApp when a number is set.
+   If it fails, the visitor is told so and offered WhatsApp.
    The route has no rate limiting, so use a service with spam protection or add limits at your host.
-2. **Only the WhatsApp number is set:** the form opens WhatsApp with the message filled in and says that
-   the visitor still has to press send.
-3. **Neither is set:** the form says that online registration is not open yet.
+2. **It is not set (current setup):** the form opens WhatsApp with the message filled in and says that the
+   visitor still has to press send.
 
 ## Update content
 
@@ -75,7 +71,7 @@ Blank details appear as "Segera tersedia" / "Available soon".
 | --- | --- |
 | Prices, durations, curriculum | `src/data/programs.ts` |
 | Learning steps, values, symbol meanings, FAQ | `src/data/content.ts` |
-| Tagline and program links | `src/data/site.ts` |
+| Contact details, tagline, program links | `src/data/site.ts` |
 | Photographs and credits | `src/data/photos.ts` |
 | Page text and search metadata | `src/app/[lang]/<page>/page.tsx` |
 | Colors, type sizes, spacing | `src/app/globals.css` (see `DESIGN.md`) |

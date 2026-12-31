@@ -11,7 +11,7 @@ const copy = {
     lead: "Pilih program dan jenis kelas, lalu tinggalkan nama dan nomor WhatsApp-mu.",
     next: "Setelah kamu mendaftar",
     steps: [
-      "Kami menghubungimu lewat WhatsApp.",
+      "Kami membalasmu lewat WhatsApp.",
       "Kita cocokkan program, jadwal, dan jenis kelas.",
       "Kamu mulai belajar sesuai jadwal yang disepakati.",
     ],
@@ -22,7 +22,7 @@ const copy = {
     lead: "Choose a program and class type, then leave your name and WhatsApp number.",
     next: "After you register",
     steps: [
-      "We contact you on WhatsApp.",
+      "We reply to you on WhatsApp.",
       "We match the program, schedule, and class type with you.",
       "You start learning on the agreed schedule.",
     ],
@@ -81,7 +81,7 @@ function Aside({ lang }: { lang: keyof typeof copy }) {
         ))}
       </ol>
       <h2 className="mt-8 mb-4 text-xl">{t.contact}</h2>
-      <ContactDetails lang={lang} />
+      <ContactDetails />
     </>
   );
 }
