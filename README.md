@@ -71,8 +71,9 @@ Set these in `.env.local`, or in your host's environment settings. **Rebuild aft
 | --- | --- |
 | Prices, durations, curriculum | `src/data/programs.ts` |
 | Learning steps, values, symbol meanings, FAQ | `src/data/content.ts` |
-| Contact details, tagline, program links | `src/data/site.ts` |
+| Contact details, founder, tagline, program links | `src/data/site.ts` |
 | Sample test report on the IELTS page | `src/components/sample-report.tsx` and `public/contoh-laporan-ielts.pdf` (the PDF also contains prices) |
+| Founder message on About Us | `src/components/founder-message.tsx` |
 | Photographs and credits | `src/data/photos.ts` |
 | Page text and search metadata | `src/app/[lang]/<page>/page.tsx` |
 | Colors, type sizes, spacing | `src/app/globals.css` (see `DESIGN.md`) |

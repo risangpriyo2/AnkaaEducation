@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { FounderMessage } from "@/components/founder-message";
 import { PageHero } from "@/components/page-hero";
 import { BrandSymbol, ClosingBand } from "@/components/sections";
 import { ButtonLink } from "@/components/ui";
@@ -116,6 +117,8 @@ export default async function AboutPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <FounderMessage lang={lang} />
 
       <section className="section bg-white">
         <div className="shell grid gap-x-14 gap-y-10 lg:grid-cols-2">

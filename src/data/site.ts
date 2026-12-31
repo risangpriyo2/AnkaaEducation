@@ -13,6 +13,12 @@ export const contact = {
   tiktok: "ankaaeducation",
 };
 
+export const founder = {
+  name: "Risang",
+  role: "Founder",
+  linkedin: "https://www.linkedin.com/in/risang-priyo-wijoyo/",
+};
+
 /** Used for the structured data that search engines read. */
 export const socialLinks = [
   `https://www.instagram.com/${contact.instagram}`,

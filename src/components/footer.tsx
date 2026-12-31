@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { programLinks, site } from "@/data/site";
+import { founder, programLinks, site } from "@/data/site";
 import { localePath, type Lang } from "@/lib/i18n";
 import { ContactDetails } from "./contact-details";
 import { LogoLink } from "./logo";
@@ -45,7 +45,18 @@ export function Footer({ lang }: { lang: Lang }) {
       </div>
       <div className="shell pb-6">
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-white/15 pt-5 text-sm text-mist">
-          <p>© {new Date().getFullYear()} {site.name} | Risang</p>
+          <p>
+            © {new Date().getFullYear()} {site.name} |{" "}
+            <a
+              href={founder.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-white underline decoration-gold underline-offset-4 hover:text-gold"
+            >
+              {founder.name}
+              <span className="sr-only"> (LinkedIn)</span>
+            </a>
+          </p>
           <Link href={localePath(lang, "/photo-credits")} className="underline-offset-4 hover:text-white hover:underline">
             {t.photos}
           </Link>
